@@ -87,6 +87,7 @@ set_target_properties(backend PROPERTIES
 )
 #setting the project working directory
 target_compile_definitions(busfinder_core_lib PUBLIC PROJECT_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\")
+
 #build option for tests
 
 option(BUSFINDER_BUILD_TESTS "Build BusFinder tests" OFF)

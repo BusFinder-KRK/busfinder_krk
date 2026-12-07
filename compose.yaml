@@ -1,13 +1,14 @@
 services:
   db:
-    image: postgres:15
+    image: postgres:17
     environment:
       POSTGRES_USER: ${user}
       POSTGRES_PASSWORD: ${password}
       POSTGRES_DB: ${dbname}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./backend/database/gtfs_database.sql.gz:/docker-entrypoint-initdb.d/init.sql.gz:ro
+      - ./backend/database/01-create-role.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./backend/database/02-gtfs_database.sql.gz:/docker-entrypoint-initdb.d/02-init.sql.gz:ro
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 5s
@@ -17,6 +18,7 @@ services:
     build: ./backend
     environment:
       host: db
+      dbport: ${dbport}
       dbname: ${dbname}
       user: ${user}
       password: ${password}

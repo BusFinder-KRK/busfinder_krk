@@ -9,7 +9,7 @@ export default defineConfig({
       '/api': {
         target: "http://backend:18080",
         changeOrigin: true,
-        rewrite: (path) => path.replace("/^\/api/", ""),
+        rewrite: (path) => path.replace(/^\/api/, ""),
       },
     },
   },

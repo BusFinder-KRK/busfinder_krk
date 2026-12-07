@@ -9,9 +9,8 @@
 #include <string>
 
 inline void dotenv_parse() {
-  std::filesystem::current_path(PROJECT_ROOT_DIR);
-  std::ifstream file(".env");
-  if (!file.is_open()) throw std::ios_base::failure("error: can't open .env");
+  std::ifstream file(std::filesystem::path(PROJECT_ROOT_DIR).parent_path() / ".env");
+  if (!file.is_open()) return;
   std::string line;
   while (std::getline(file, line)) {
     if (line.empty() || line[0] == '#') continue;
@@ -42,7 +41,7 @@ struct Config {
   static void load() {
     dotenv_parse();
     db_host = load_var("host");
-    db_port = std::stoi(load_var("port"));
+    db_port = std::stoi(load_var("dbport"));
     db_name = load_var("dbname");
     db_user = load_var("user");
     db_password = load_var("password");
