@@ -29,3 +29,12 @@ For the production nginx server:
 ```bash
 docker compose -f compose.yaml up -d --build
 ```
+This should run the stack on:
+- Local development (Vite)
+  ```
+  http://localhost:5173
+  ```
+- Production (nginx)
+  ```
+  http://localhost
+  ```
