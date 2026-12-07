@@ -7,7 +7,7 @@ services:
       POSTGRES_DB: ${dbname}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./backend/database/gtfs_database.sql.gz:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./backend/database/gtfs_database.sql.gz:/docker-entrypoint-initdb.d/init.sql.gz:ro
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 5s
@@ -17,7 +17,6 @@ services:
     build: ./backend
     environment:
       host: db
-      dbport: ${dbport}
       dbname: ${dbname}
       user: ${user}
       password: ${password}
@@ -28,8 +27,14 @@ services:
         condition: service_healthy
     volumes:
       - ./backend/scripts/walking_times:/backend/scripts/walking_times:ro
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
     ports:
-      - "18080:18080"
+      - "80:80"
+
 
 volumes:
   pgdata:
