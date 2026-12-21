@@ -3,7 +3,6 @@
 #include <utility>
 #include "config.h"
 
-
 /**
  * Default constructor which connects to the database.
  */
