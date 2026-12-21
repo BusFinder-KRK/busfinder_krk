@@ -14,7 +14,7 @@ This is a public transport route-planning engine for the city of Krakow, Poland.
 ## Dependencies
 - Docker
 ## Installation 
-The intended way to run the project is using Docker Compose. It features a default production configuration (`compose.yaml`, nginx server) with an optional local development override (`compose.override.yaml`, Vite server). If you want to use the production config, remove the override.
+The intended way to run the project is using Docker Compose. It features a default production configuration (`compose.yaml`, nginx server) with an optional local development override (`compose.override.yaml`, Vite server).
 
 Make sure to copy and fill out the `.env` file first:
 ```bash
@@ -38,3 +38,5 @@ This should run the stack on:
   ```
   http://localhost
   ```
+
+Keep in mind that if you want to run the backend outside a Docker container, you will have to change the entry `host=db` to `host=localhost` in your `.env` file.
