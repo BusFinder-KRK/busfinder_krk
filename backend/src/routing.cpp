@@ -188,7 +188,7 @@ std::vector<std::pair<Routing::Node,
   std::pair<Routing::NodeTimeInfo, Routing::NodeTransport> > >
 Routing::dijkstra_farsighted(
   const std::string &start, const std::string &target,
-  std::chrono::zoned_time<std::chrono::seconds> time) {
+  std::chrono::zoned_time<std::chrono::seconds> time, size_t* out_nodes_visited) {
   Node start_node{start, "start"};
   NodeTimeInfo start_node_time{0, time};
   NodeTransport start_node_trans{"start", time, time};
@@ -206,6 +206,9 @@ Routing::dijkstra_farsighted(
   while (!pq.empty()) {
     auto [old_cost, old_node] = pq.top();
     pq.pop();
+    if (out_nodes_visited) {
+      (*out_nodes_visited)++;
+    }
     if (old_node.stop_name == target) {
       ending_node = old_node;
       break;
@@ -323,7 +326,7 @@ std::vector<std::pair<Routing::Node,
   std::pair<Routing::NodeTimeInfo, Routing::NodeTransport> > >
 Routing::dijkstra_reversed(
   const std::string &start, const std::string &target,
-  std::chrono::zoned_time<std::chrono::seconds> time) {
+  std::chrono::zoned_time<std::chrono::seconds> time, size_t* out_nodes_visited) {
   Node start_node{start, "end"};
   NodeTimeInfo start_node_time{0, time};
   NodeTransport start_node_trans{"end", time, time};
@@ -341,6 +344,9 @@ Routing::dijkstra_reversed(
   while (!pq.empty()) {
     auto [old_cost, old_node] = pq.top();
     pq.pop();
+    if (out_nodes_visited) {
+      (*out_nodes_visited)++;
+    }
     if (old_node.stop_name == target) {
       ending_node = old_node;
       break;
@@ -453,11 +459,11 @@ Routing::dijkstra_reversed(
 }
 
 RouteData Routing::find_route(const std::string &start, const std::string &target,
-                              std::chrono::zoned_time<std::chrono::seconds> time) {
-  auto vec = dijkstra_farsighted(start, target, time);
+                              std::chrono::zoned_time<std::chrono::seconds> time,size_t* out_nodes_visited) {
+  auto vec = dijkstra_farsighted(start, target, time, out_nodes_visited);
   if (vec.empty()) throw std::invalid_argument("Target unreachable.");
   auto arrival_time = vec[vec.size() - 1].second.first.real_time;
-  auto vec_rev = dijkstra_reversed(target, start, arrival_time);
+  auto vec_rev = dijkstra_reversed(target, start, arrival_time, out_nodes_visited);
   RouteData endgame;
   std::vector<RouteData::RouteDataNode> endgame_vec;
   int i = 1;

@@ -55,7 +55,7 @@ public:
                    int adjacent_stops_arg);
 
   RouteData find_route(const std::string &start, const std::string &target,
-                       std::chrono::zoned_time<std::chrono::seconds> time);
+                       std::chrono::zoned_time<std::chrono::seconds> time, size_t* out_nodes_visited=nullptr);
 
 private:
   std::filesystem::path csv_path_;
@@ -86,11 +86,11 @@ private:
 
   std::vector<std::pair<Node, std::pair<NodeTimeInfo, NodeTransport> > >
   dijkstra_farsighted(const std::string &start, const std::string &target,
-                      std::chrono::zoned_time<std::chrono::seconds> time);
+                      std::chrono::zoned_time<std::chrono::seconds> time, size_t* out_nodes_visited = nullptr);
 
   std::vector<std::pair<Node, std::pair<NodeTimeInfo, NodeTransport> > >
   dijkstra_reversed(const std::string &start, const std::string &target,
-                    std::chrono::zoned_time<std::chrono::seconds> time);
+                    std::chrono::zoned_time<std::chrono::seconds> time, size_t* out_nodes_visited = nullptr);
 
 public:
   /**
