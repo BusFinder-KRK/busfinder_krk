@@ -57,7 +57,8 @@ TEST_F(DijkstraTest, AlgorithmPicksShortestDirectRoute) {
 
   Translator t = make_translator();
   Routing R{
-    "tests/fixtures/long_walking_times.csv", TransportTable{table, get_time(11, 0).get_sys_time()}, sf.value(), t
+    "tests/fixtures/long_walking_times.csv", TransportTable{table, get_time(11, 0).get_sys_time()}, sf.value(), t,
+    RoutingOptions{}
   };
   RouteData result = R.find_route("A", "C", get_time(9, 50));
 
@@ -86,7 +87,8 @@ TEST_F(DijkstraTest, AlgorithmPicksTwoShortPathsInsteadOfOneLongerPath) {
 
   Translator t = make_translator();
   Routing R{
-    "tests/fixtures/long_walking_times.csv", TransportTable{table, get_time(11, 0).get_sys_time()}, sf.value(), t
+    "tests/fixtures/long_walking_times.csv", TransportTable{table, get_time(11, 0).get_sys_time()}, sf.value(), t,
+    RoutingOptions{}
   };
   RouteData result = R.find_route("A", "B", get_time(9, 50));
 
@@ -119,7 +121,8 @@ TEST_F(DijkstraTest, AlgorithmPicksDirectTripOverTransfer) {
 
   Translator t = make_translator();
   Routing R{
-    "tests/fixtures/long_walking_times.csv", TransportTable{table, get_time(11, 0).get_sys_time()}, sf.value(), t
+    "tests/fixtures/long_walking_times.csv", TransportTable{table, get_time(11, 0).get_sys_time()}, sf.value(), t,
+    RoutingOptions{}
   };
   RouteData result = R.find_route("A", "C", get_time(9, 50));
 
@@ -148,7 +151,33 @@ TEST_F(DijkstraTest, AlgorithmThrowsForUnreachableTarget) {
 
   Translator t = make_translator();
   Routing R{
-    "tests/fixtures/long_walking_times.csv", TransportTable{table, get_time(11, 0).get_sys_time()}, sf.value(), t
+    "tests/fixtures/long_walking_times.csv", TransportTable{table, get_time(11, 0).get_sys_time()}, sf.value(), t,
+    RoutingOptions{}
   };
   ASSERT_THROW(R.find_route("A", "F", get_time(9, 50)), std::invalid_argument);
+}
+
+TEST_F(DijkstraTest, TravelTimeIsZeroForStartEqualToTarget) {
+  std::unordered_map<stopPair, std::vector<TransportTable::Trip>, PairHash> table{};
+
+  table[{"A", "B"}] =
+      {{.time_stop1 = "10:00", .time_stop2 = "10:30", .trip_id = "2"}};
+  table[{"B", "C"}] =
+      {{.time_stop1 = "10:30", .time_stop2 = "11:00", .trip_id = "3"}};
+  table[{"A", "C"}] =
+      {{.time_stop1 = "10:00", .time_stop2 = "11:00", .trip_id = "1"}};
+
+  Translator t = make_translator();
+  Routing R{
+    "tests/fixtures/long_walking_times.csv", TransportTable{table, get_time(11, 0).get_sys_time()}, sf.value(), t,
+    RoutingOptions{}
+  };
+
+  RouteData result = R.find_route("A", "A", get_time(9, 50));
+
+  ASSERT_EQ("A", result.start_stop);
+  ASSERT_EQ("A", result.end_stop);
+  ASSERT_EQ("09:50:00", result.start_time);
+  ASSERT_EQ("09:50:00", result.end_time);
+  ASSERT_EQ(0, result.route_proper.size());
 }

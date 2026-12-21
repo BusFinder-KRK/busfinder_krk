@@ -11,6 +11,14 @@
 #include <unordered_map>
 #include <vector>
 
+struct RoutingOptions {
+  const int search_window{30};
+  const double time_for_change{0.5};
+  const double walking_multiplier{1.01};
+  const double walking_pace{60};
+  const int adjacent_stops{40};
+};
+
 class Routing {
 public:
   // Searching parameters
@@ -50,9 +58,7 @@ public:
    */
   explicit Routing(std::chrono::zoned_time<std::chrono::seconds> time_arg,
                    const std::filesystem::path &walking_csv_path,
-                   int search_window_arg, double time_for_change_arg,
-                   double walking_multiplier_arg, double walking_pace_arg,
-                   int adjacent_stops_arg);
+                   const RoutingOptions &options);
 
   RouteData find_route(const std::string &start, const std::string &target,
                        std::chrono::zoned_time<std::chrono::seconds> time, size_t* out_nodes_visited=nullptr);
@@ -97,7 +103,7 @@ public:
    * For testing; doesn't set searching parameters
    */
   explicit Routing(std::filesystem::path walking_csv_path, TransportTable ttable, const StopFinder &sfinder,
-                   Translator &translator);
+                   Translator &translator, const RoutingOptions &options);
 };
 
 #endif // BUSFINDER_BACKEND_ROUTING_H

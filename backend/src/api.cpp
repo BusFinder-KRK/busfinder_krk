@@ -81,9 +81,11 @@ api::make_routing(std::chrono::zoned_time<std::chrono::seconds> parsed_time,
       std::stoi(req.url_params.get("adjacent_stops") != nullptr
                   ? req.url_params.get("adjacent_stops")
                   : "40");
-
-  return Routing(parsed_time, Config::walking_csv_path, search_window, time_for_change,
-                 walking_multiplier, 60, adjacent_stops);
+  const RoutingOptions options{
+    search_window, time_for_change,
+    walking_multiplier, 60, adjacent_stops
+  };
+  return Routing(parsed_time, Config::walking_csv_path, options);
 }
 
 crow::json::wvalue api::make_default_response(const RouteData &data) {
