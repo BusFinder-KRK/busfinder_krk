@@ -32,7 +32,7 @@ Routing::Routing(std::filesystem::path walking_csv_path, TransportTable ttable,
 }
 
 void Routing::load_walking_csv() {
-  std::ifstream file(csv_path_);
+  std::ifstream file(std::filesystem::path(PROJECT_ROOT_DIR) / csv_path_);
   if (!file.is_open()) {
     throw std::ios_base::failure("Couldn't open the walking csv.");
   }
