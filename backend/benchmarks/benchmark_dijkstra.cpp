@@ -12,7 +12,6 @@ static void BenchMarkDijkstra(benchmark::State& state) {
     std::string friedleina = "13906";
 
     size_t out_nodes_visited =0;
-    //can i alos make google benchmarks count the nodes or sth not jsut time?
     for (auto _ : state) {
         out_nodes_visited =0;
         auto result = r.find_route(biprostal, friedleina, time_arg, &out_nodes_visited);
@@ -21,5 +20,5 @@ static void BenchMarkDijkstra(benchmark::State& state) {
     state.counters["node_counter"] = static_cast<double>(out_nodes_visited);
 }
 
-BENCHMARK(BenchMarkDijkstra);
+BENCHMARK(BenchMarkDijkstra)->Unit(benchmark::kMillisecond);;
 BENCHMARK_MAIN();
