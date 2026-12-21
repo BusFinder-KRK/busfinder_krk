@@ -126,8 +126,8 @@ crow::json::wvalue api::make_stop_list() {
   Translator stop_list_generator{};
   crow::json::wvalue result;
   std::vector<crow::json::wvalue> stop_list;
-  stop_list.reserve(stop_list_generator.stop_name_.size());
-  for (const auto &[id, name]: stop_list_generator.stop_name_) {
+  stop_list.reserve(stop_list_generator.stop_name.size());
+  for (const auto &[id, name]: stop_list_generator.stop_name) {
     crow::json::wvalue entry;
     entry["id"] = id;
     entry["name"] = name;

@@ -56,5 +56,5 @@ public:
   std::vector<std::pair<std::string, double> >
   find_stop_ids(const std::string &stopid);
   //For testing
-  StopFinder(const std::unordered_map<std::string, std::pair<double, double> > &stops, const int &num);
+  explicit StopFinder(const std::unordered_map<std::string, std::pair<double, double> > &stops, const int &num);
 };

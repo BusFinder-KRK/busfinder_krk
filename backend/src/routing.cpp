@@ -11,19 +11,23 @@ Routing::Routing(const std::chrono::zoned_time<std::chrono::seconds> time_arg,
   : search_window{search_window_arg}, time_for_change{time_for_change_arg}, walking_multiplier{walking_multiplier_arg},
     walking_pace{walking_pace_arg}, adjacent_stops{adjacent_stops_arg},
     csv_path_{walking_csv_path},
-    ttable_{default_query, time_arg.get_sys_time()}, sf_{adjacent_stops} {
+    ttable_{default_query, time_arg.get_sys_time()}, sf_{adjacent_stops},
+    translator_{} {
   ttable_.generate_table();
   load_walking_csv();
 }
 
 Routing::Routing(std::filesystem::path walking_csv_path, TransportTable ttable,
-                 const StopFinder &sfinder) : search_window{30},
-                                              time_for_change{0.5},
-                                              walking_multiplier{1.01}, walking_pace{60},
-                                              adjacent_stops{40},
-                                              csv_path_{std::move(walking_csv_path)},
-                                              ttable_{std::move(ttable)},
-                                              sf_{sfinder.coordinates_, sfinder.number_of_stops} {
+                 const StopFinder &sfinder, Translator &translator) : search_window{30},
+                                                                      time_for_change{0.5},
+                                                                      walking_multiplier{1.01}, walking_pace{60},
+                                                                      adjacent_stops{40},
+                                                                      csv_path_{std::move(walking_csv_path)},
+                                                                      ttable_{std::move(ttable)},
+                                                                      sf_{
+                                                                        sfinder.coordinates_,
+                                                                        sfinder.number_of_stops
+                                                                      }, translator_{std::move(translator)} {
   load_walking_csv();
 }
 

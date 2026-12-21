@@ -19,7 +19,6 @@ public:
   const double walking_multiplier;
   const double walking_pace;
   const int adjacent_stops;
-  Translator translator_{};
 
   struct Node {
     std::string stop_name;
@@ -64,6 +63,7 @@ private:
   walking_times_;
   TransportTable ttable_;
   StopFinder sf_;
+  Translator translator_;
 
   void load_walking_csv();
 
@@ -96,7 +96,8 @@ public:
   /**
    * For testing; doesn't set searching parameters
    */
-  explicit Routing(std::filesystem::path walking_csv_path, TransportTable ttable, const StopFinder &sfinder);
+  explicit Routing(std::filesystem::path walking_csv_path, TransportTable ttable, const StopFinder &sfinder,
+                   Translator &translator);
 };
 
 #endif // BUSFINDER_BACKEND_ROUTING_H

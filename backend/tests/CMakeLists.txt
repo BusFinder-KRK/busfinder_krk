@@ -11,7 +11,8 @@ add_executable(busfinder_tests
         unit/test_node_ordering.cpp
         unit/test_time_formatting.cpp
         unit/test_api_parse_time.cpp
-        unit/test_csv_parsing.cpp)
+        unit/test_csv_parsing.cpp
+        unit/test_dijkstra.cpp)
 
 target_link_libraries(busfinder_tests PRIVATE
         busfinder_core_lib

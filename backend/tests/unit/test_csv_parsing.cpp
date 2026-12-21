@@ -22,14 +22,16 @@ TEST_F(CSVTest, WalkingCSVFileOpenedCorrectly) {
       std::unordered_map<std::pair<std::string, std::string>, std::vector<TransportTable::Trip>, PairHash>{},
       std::chrono::time_point<std::chrono::system_clock>{}
     };
-    Routing r1{"tests/fixtures/walking_times.csv", std::move(t1), StopFinder{stops, 5}};
+    Translator t{{}, {}};
+    Routing r1{"tests/fixtures/walking_times.csv", std::move(t1), StopFinder{stops, 5}, t};
   };
   auto r2_construct = [this]() {
     TransportTable t2{
       std::unordered_map<std::pair<std::string, std::string>, std::vector<TransportTable::Trip>, PairHash>{},
       std::chrono::time_point<std::chrono::system_clock>{}
     };
-    Routing r2{"tests/fixtures/walking_times.cv", std::move(t2), StopFinder{stops, 5}};
+    Translator t{{}, {}};
+    Routing r2{"tests/fixtures/walking_times.cv", std::move(t2), StopFinder{stops, 5}, t};
   };
   ASSERT_NO_THROW(r1_construct());
   ASSERT_THROW(r2_construct(), std::ios_base::failure);
@@ -41,7 +43,8 @@ TEST_F(CSVTest, WalkingCSVValuesParsed) {
     std::chrono::time_point<std::chrono::system_clock>{}
   };
   const auto t = std::chrono::zoned_time{};
-  Routing r1{"tests/fixtures/walking_times.csv", std::move(t1), StopFinder{stops, 5}};
+  Translator translator{{}, {}};
+  Routing r1{"tests/fixtures/walking_times.csv", std::move(t1), StopFinder{stops, 5}, translator};
   ASSERT_EQ(std::format("{:%T}", t.get_local_time() + 5min), r1.find_route("A", "B", t).end_time);
   ASSERT_EQ(std::format("{:%T}", t.get_local_time() + 7min), r1.find_route("A", "C", t).end_time);
   ASSERT_EQ(std::format("{:%T}", t.get_local_time() + 5min), r1.find_route("A", "D", t).end_time);
