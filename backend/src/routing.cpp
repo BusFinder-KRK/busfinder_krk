@@ -186,7 +186,7 @@ std::optional<Routing::NodeTransport> Routing::walking_between_stops_reverse(
 }
 
 std::vector<std::pair<Routing::Node,
-  std::pair<Routing::NodeTimeInfo, Routing::NodeTransport> > >
+  std::pair<Routing::NodeTimeInfo, Routing::NodeTransport>>>
 Routing::dijkstra_farsighted(
   const std::string &start, const std::string &target,
   std::chrono::zoned_time<std::chrono::seconds> time, size_t* out_nodes_visited) {
@@ -207,9 +207,11 @@ Routing::dijkstra_farsighted(
   while (!pq.empty()) {
     auto [old_cost, old_node] = pq.top();
     pq.pop();
+    //just for the benchmark:
     if (out_nodes_visited) {
       (*out_nodes_visited)++;
     }
+
     if (old_node.stop_name == target) {
       ending_node = old_node;
       break;

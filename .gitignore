@@ -4,3 +4,4 @@
 .env
 .env.example
 !/.env.example
+todo.txt
