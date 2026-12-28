@@ -101,7 +101,7 @@ if (BUSFINDER_BUILD_TESTS)
 endif ()
 
 #build option for benchmarks
-option(BUSFINDER_BUILD_BENCHMARKS "Build BusFinder benchmarks" ON)
+option(BUSFINDER_BUILD_BENCHMARKS "Build BusFinder benchmarks" OFF)
 
 if (BUSFINDER_BUILD_BENCHMARKS)
     add_subdirectory(benchmarks)
