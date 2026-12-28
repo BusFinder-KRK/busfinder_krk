@@ -19,6 +19,7 @@ COPY CMakeLists.txt .
 COPY include ./include
 COPY src ./src
 COPY tests ./tests
+COPY benchmarks ./benchmarks/
 
 RUN cmake -B build -DCMAKE_BUILD_TYPE=Release \
     && cmake --build build -j$(nproc)
