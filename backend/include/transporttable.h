@@ -49,8 +49,8 @@ class TransportTable {
 
 public:
   struct Trip {
-    std::string time_stop1;
-    std::string time_stop2;
+    int time_stop1;
+    int time_stop2;
     std::string trip_id;
   };
 
@@ -72,6 +72,8 @@ private:
   std::optional<pqxx::connection> connection_;
   std::string query_;
   std::chrono::time_point<std::chrono::system_clock> time_;
+
+  static int string_to_minutes(std::string str);
 
 public:
   //helper members;

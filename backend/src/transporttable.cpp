@@ -43,6 +43,12 @@ std::pair<string, string> TransportTable::format_time() const {
   return {start_time_result, end_time_result};
 }
 
+int TransportTable::string_to_minutes(std::string str) {
+    int hours= std::stoi(str.substr(0,2));
+    int miuntes = std::stoi(str.substr(3,5));
+    return hours*60 + miuntes;
+}
+
 void TransportTable::generate_table() {
   Config::load();
   auto [start_time, end_time] = format_time();
@@ -57,7 +63,7 @@ void TransportTable::generate_table() {
        transaction.query<string, string, string, string, string>(
          filled_query, {start_time, end_time, current_date})) {
     table_[{stopid1, stopid2}].push_back(
-      {arrival_time1, arrival_time2, tripid});
+      {string_to_minutes(arrival_time1), string_to_minutes(arrival_time2), tripid});
   }
   transaction.commit();
 }

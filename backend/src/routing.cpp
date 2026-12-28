@@ -52,8 +52,9 @@ std::vector<Routing::NodeTransport> Routing::transport_between_stops(
   std::chrono::zoned_time<std::chrono::seconds> time) {
   auto local_timepoint = time.get_local_time();
   std::vector<NodeTransport> result;
-  std::string houradmin = std::format("{:%H:%M}", local_timepoint);
   auto midnight = std::chrono::floor<std::chrono::days>(local_timepoint);
+  auto houradmin = std::chrono::duration_cast<std::chrono::minutes>(local_timepoint - midnight).count();
+
 
   auto it = ttable_.table_.find({stop_id1, stop_id2});
   if (it == ttable_.table_.end()) {
@@ -65,14 +66,8 @@ std::vector<Routing::NodeTransport> Routing::transport_between_stops(
 
   for (const auto &option: possible_trips) {
     if (option.time_stop1 >= houradmin) {
-      int h = std::stoi(option.time_stop1.substr(0, 2));
-      int m = std::stoi(option.time_stop1.substr(3, 2));
-      int minutes_1 = h * 60 + m;
-      h = std::stoi(option.time_stop2.substr(0, 2));
-      m = std::stoi(option.time_stop2.substr(3, 2));
-      int minutes_2 = h * 60 + m;
-      auto t1 = midnight + std::chrono::minutes(minutes_1);
-      auto t2 = midnight + std::chrono::minutes(minutes_2);
+      auto t1 = midnight + std::chrono::minutes(option.time_stop1);
+      auto t2 = midnight + std::chrono::minutes(option.time_stop2);
       NodeTransport nt{
         option.trip_id,
         std::chrono::zoned_time{time.get_time_zone(), t1},
@@ -92,8 +87,8 @@ std::vector<Routing::NodeTransport> Routing::transport_between_stops_reverse(
   std::chrono::zoned_time<std::chrono::seconds> time) {
   auto local_timepoint = time.get_local_time();
   std::vector<NodeTransport> result;
-  std::string houradmin = std::format("{:%H:%M}", local_timepoint);
   auto midnight = std::chrono::floor<std::chrono::days>(local_timepoint);
+  auto houradmin = std::chrono::duration_cast<std::chrono::minutes>(local_timepoint - midnight).count();
 
   auto it = ttable_.table_.find({stop_id1, stop_id2});
   if (it == ttable_.table_.end()) {
@@ -103,18 +98,14 @@ std::vector<Routing::NodeTransport> Routing::transport_between_stops_reverse(
   const auto &possible_trips = it->second;
 
   for (const auto &option: std::views::reverse(possible_trips)) {
-    int h1 = std::stoi(option.time_stop1.substr(0, 2));
-    int m1 = std::stoi(option.time_stop1.substr(3, 2));
-    auto t1 = midnight + std::chrono::minutes(h1 * 60 + m1);
+    auto t1 = midnight + std::chrono::minutes(option.time_stop1);
 
     if (t1 < local_timepoint - std::chrono::minutes(search_window)) {
       break;
     }
 
     if (option.time_stop2 <= houradmin) {
-      int h2 = std::stoi(option.time_stop2.substr(0, 2));
-      int m2 = std::stoi(option.time_stop2.substr(3, 2));
-      auto t2 = midnight + std::chrono::minutes(h2 * 60 + m2);
+      auto t2 = midnight + std::chrono::minutes(option.time_stop2);
 
       NodeTransport nt{
         option.trip_id,
