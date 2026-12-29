@@ -177,10 +177,10 @@ std::optional<Routing::NodeTransport> Routing::walking_between_stops_reverse(
 }
 
 std::vector<std::pair<Routing::Node,
-  std::pair<Routing::NodeTimeInfo, Routing::NodeTransport>>>
+  std::pair<Routing::NodeTimeInfo, Routing::NodeTransport> > >
 Routing::dijkstra_farsighted(
   const std::string &start, const std::string &target,
-  std::chrono::zoned_time<std::chrono::seconds> time, size_t* out_nodes_visited) {
+  std::chrono::zoned_time<std::chrono::seconds> time, size_t *out_nodes_visited) {
   Node start_node{start, "start"};
   NodeTimeInfo start_node_time{0, time};
   NodeTransport start_node_trans{"start", time, time};
@@ -320,7 +320,7 @@ std::vector<std::pair<Routing::Node,
   std::pair<Routing::NodeTimeInfo, Routing::NodeTransport> > >
 Routing::dijkstra_reversed(
   const std::string &start, const std::string &target,
-  std::chrono::zoned_time<std::chrono::seconds> time, size_t* out_nodes_visited) {
+  std::chrono::zoned_time<std::chrono::seconds> time, size_t *out_nodes_visited) {
   Node start_node{start, "end"};
   NodeTimeInfo start_node_time{0, time};
   NodeTransport start_node_trans{"end", time, time};
@@ -453,7 +453,7 @@ Routing::dijkstra_reversed(
 }
 
 RouteData Routing::find_route(const std::string &start, const std::string &target,
-                              std::chrono::zoned_time<std::chrono::seconds> time,size_t* out_nodes_visited) {
+                              std::chrono::zoned_time<std::chrono::seconds> time, size_t *out_nodes_visited) {
   auto vec = dijkstra_farsighted(start, target, time, out_nodes_visited);
   if (vec.empty()) throw std::invalid_argument("Target unreachable.");
   auto arrival_time = vec[vec.size() - 1].second.first.real_time;
@@ -473,18 +473,18 @@ RouteData Routing::find_route(const std::string &start, const std::string &targe
       vec[start].first.stop_name, sf_.get_coords(vec[start].first.stop_name),
       translator_.get_human_stop_name(vec[start].first.stop_name), "GET_ON",
       translator_.get_human_line(line),
-      std::format("{:%T}", vec[start + 1].second.second.departure));
+      std::format("{:%j:%T}", vec[start + 1].second.second.departure));
     endgame_vec.emplace_back(
       vec[end].first.stop_name, sf_.get_coords(vec[end].first.stop_name),
       translator_.get_human_stop_name(vec[end].first.stop_name), "GET_OFF",
       translator_.get_human_line(line),
-      std::format("{:%T}", vec[end].second.second.arrival));
+      std::format("{:%j:%T}", vec[end].second.second.arrival));
   }
 
   endgame.route_proper = endgame_vec;
   endgame.start_stop = start;
   endgame.end_stop = target;
-  endgame.start_time = std::format("{:%T}", time);
-  endgame.end_time = std::format("{:%T}", arrival_time);
+  endgame.start_time = std::format("{:%j:%T}", time);
+  endgame.end_time = std::format("{:%j:%T}", arrival_time);
   return endgame;
 }
