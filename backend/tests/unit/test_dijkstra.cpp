@@ -48,12 +48,9 @@ namespace {
 TEST_F(DijkstraTest, AlgorithmPicksShortestDirectRoute) {
   std::unordered_map<stopPair, std::vector<TransportTable::Trip>, PairHash> table{};
 
-  table[{"A", "C"}] =
-      {{.time_stop1 = "10:00", .time_stop2 = "11:00", .trip_id = "1"}};
-  table[{"A", "B"}] =
-      {{.time_stop1 = "10:00", .time_stop2 = "10:30", .trip_id = "2"}};
-  table[{"B", "C"}] =
-      {{.time_stop1 = "10:40", .time_stop2 = "11:30", .trip_id = "3"}};
+  table[{"A", "C"}] = {TransportTable::Trip{"10:00", "10:30", "2"}};
+  table[{"A", "B"}] = {TransportTable::Trip{"10:00", "10:30", "2"}};
+  table[{"B", "C"}] = {TransportTable::Trip{"10:40", "11:30", "3"}};
 
   Translator t = make_translator();
   Routing R{
@@ -78,12 +75,9 @@ TEST_F(DijkstraTest, AlgorithmPicksShortestDirectRoute) {
 TEST_F(DijkstraTest, AlgorithmPicksTwoShortPathsInsteadOfOneLongerPath) {
   std::unordered_map<stopPair, std::vector<TransportTable::Trip>, PairHash> table{};
 
-  table[{"A", "C"}] =
-      {{.time_stop1 = "10:00", .time_stop2 = "10:20", .trip_id = "1"}};
-  table[{"A", "B"}] =
-      {{.time_stop1 = "10:00", .time_stop2 = "11:30", .trip_id = "2"}};
-  table[{"C", "B"}] =
-      {{.time_stop1 = "10:30", .time_stop2 = "11:00", .trip_id = "3"}};
+  table[{"A", "C"}] = {TransportTable::Trip{"10:00", "10:20", "1"}};
+  table[{"A", "B"}] = {TransportTable::Trip{"10:00", "11:30", "2"}};
+  table[{"B", "C"}] = {TransportTable::Trip{"10:30", "11:00", "3"}};
 
   Translator t = make_translator();
   Routing R{
@@ -112,12 +106,9 @@ TEST_F(DijkstraTest, AlgorithmPicksTwoShortPathsInsteadOfOneLongerPath) {
 TEST_F(DijkstraTest, AlgorithmPicksDirectTripOverTransfer) {
   std::unordered_map<stopPair, std::vector<TransportTable::Trip>, PairHash> table{};
 
-  table[{"A", "B"}] =
-      {{.time_stop1 = "10:00", .time_stop2 = "10:30", .trip_id = "2"}};
-  table[{"B", "C"}] =
-      {{.time_stop1 = "10:30", .time_stop2 = "11:00", .trip_id = "3"}};
-  table[{"A", "C"}] =
-      {{.time_stop1 = "10:00", .time_stop2 = "11:00", .trip_id = "1"}};
+  table[{"A", "C"}] = {TransportTable::Trip{"10:00", "10:30", "2"}};
+  table[{"B", "C"}] = {TransportTable::Trip{"10:30", "11:00", "3"}};
+  table[{"B", "C"}] = {TransportTable::Trip{"10:00", "11:00", "1"}};
 
   Translator t = make_translator();
   Routing R{
@@ -142,12 +133,9 @@ TEST_F(DijkstraTest, AlgorithmPicksDirectTripOverTransfer) {
 TEST_F(DijkstraTest, AlgorithmThrowsForUnreachableTarget) {
   std::unordered_map<stopPair, std::vector<TransportTable::Trip>, PairHash> table{};
 
-  table[{"A", "B"}] =
-      {{.time_stop1 = "10:00", .time_stop2 = "10:30", .trip_id = "2"}};
-  table[{"B", "C"}] =
-      {{.time_stop1 = "10:30", .time_stop2 = "11:00", .trip_id = "3"}};
-  table[{"A", "C"}] =
-      {{.time_stop1 = "10:00", .time_stop2 = "11:00", .trip_id = "1"}};
+  table[{"A", "C"}] = {TransportTable::Trip{"10:00", "10:30", "2"}};
+  table[{"B", "C"}] = {TransportTable::Trip{"10:30", "11:00", "3"}};
+  table[{"A", "C"}] = {TransportTable::Trip{"10:00", "11:00", "1"}};
 
   Translator t = make_translator();
   Routing R{
@@ -160,12 +148,9 @@ TEST_F(DijkstraTest, AlgorithmThrowsForUnreachableTarget) {
 TEST_F(DijkstraTest, TravelTimeIsZeroForStartEqualToTarget) {
   std::unordered_map<stopPair, std::vector<TransportTable::Trip>, PairHash> table{};
 
-  table[{"A", "B"}] =
-      {{.time_stop1 = "10:00", .time_stop2 = "10:30", .trip_id = "2"}};
-  table[{"B", "C"}] =
-      {{.time_stop1 = "10:30", .time_stop2 = "11:00", .trip_id = "3"}};
-  table[{"A", "C"}] =
-      {{.time_stop1 = "10:00", .time_stop2 = "11:00", .trip_id = "1"}};
+  table[{"A", "C"}] = {TransportTable::Trip{"10:00", "10:30", "2"}};
+  table[{"B", "C"}] = {TransportTable::Trip{"10:30", "11:00", "3"}};
+  table[{"A", "C"}] = {TransportTable::Trip{"10:00", "11:00", "1"}};
 
   Translator t = make_translator();
   Routing R{

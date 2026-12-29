@@ -4,6 +4,7 @@ services:
       - "5433:5432"
 
   frontend:
+    build: !reset
     image: node:24-alpine
     working_dir: /frontend
     command: sh -c "npm install && npm run dev"
