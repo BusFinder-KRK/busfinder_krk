@@ -40,10 +40,12 @@ export default function Result({ routeResult, invalid, isSubmitting }) {
 
     if (routeResult) {
         function calculateDuration(startTime, endTime) {
-            const [startHours, startMinutes, startSeconds] = startTime.split(":").map(Number);
-            const [endHours, endMinutes, endSeconds] = endTime.split(":").map(Number);
-            const startTotalMinutes = startHours * 60 + startMinutes;
-            const endTotalMinutes = endHours * 60 + endMinutes;
+            const [startDays, startHours, startMinutes, startSeconds] = startTime.split(":").map(Number);
+            const [endDays, endHours, endMinutes, endSeconds] = endTime.split(":").map(Number);
+            const startTotalMinutes = startDays * 24 * 60 + startHours * 60 + startMinutes;
+            const endTotalMinutes = endDays * 24 * 60 + endHours * 60 + endMinutes;
+            console.log(startDays, startHours, startMinutes);
+            console.log(endDays, endHours, endMinutes);
             return endTotalMinutes - startTotalMinutes;
         }
 
