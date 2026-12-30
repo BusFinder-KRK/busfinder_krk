@@ -73,13 +73,103 @@ private:
 
   void load_walking_csv();
 
-  std::vector<NodeTransport>
-  transport_between_stops(const std::string &stop_id1,
-                          const std::string &stop_id2,
-                          std::chrono::zoned_time<std::chrono::seconds> time);
-  std::vector<NodeTransport> transport_between_stops_reverse(
-    const std::string &stop_id1, const std::string &stop_id2,
-    std::chrono::zoned_time<std::chrono::seconds> time);
+  template <typename Callback>
+  int transport_between_stops(
+    const Node& old_node, const std::string &stop_id2,
+    const std::chrono::zoned_time<std::chrono::seconds>& time, const std::pair<NodeTimeInfo, NodeTransport>& record_for_old_node, Callback&& relax_edge) {
+    auto local_timepoint = time.get_local_time();
+    int result=0;
+    auto midnight = std::chrono::floor<std::chrono::days>(local_timepoint);
+    auto houradmin = std::chrono::duration_cast<std::chrono::minutes>(local_timepoint - midnight).count();
+
+
+    auto it = ttable_.table_.find({old_node.stop_name, stop_id2});
+    if (it == ttable_.table_.end()) {
+      return result;
+    }
+
+    const auto &possible_trips = it->second;
+
+    for (const auto &option: possible_trips) {
+      if (option.time_stop1 >= houradmin) {
+        auto t1 = midnight + std::chrono::minutes(option.time_stop1);
+        auto t2 = midnight + std::chrono::minutes(option.time_stop2);
+        if (t1 > local_timepoint + static_cast<std::chrono::minutes>(search_window)) break;
+
+        NodeTransport nt{
+          option.trip_id,
+          std::chrono::zoned_time{time.get_time_zone(), t1},
+          std::chrono::zoned_time{time.get_time_zone(), t2}
+        };
+        auto delta =nt.arrival.get_local_time() - record_for_old_node.first.real_time.get_local_time();
+        auto total_seconds = std::chrono::duration_cast<std::chrono::seconds>(delta).count();
+        auto time_to_arrive = total_seconds / 60.0f;
+        auto add_cost = time_to_arrive;
+        bool is_old_node_not_walk =
+              (old_node.line_id != "walk" &&
+               old_node.line_id != "walk - safety net");
+
+        if (is_old_node_not_walk && old_node.line_id != nt.line_id)
+          add_cost += this->time_for_change;
+
+        relax_edge(stop_id2, nt, add_cost);
+        result++;
+      }
+    }
+    return result;
+  }
+
+  template <typename Callback>
+  int transport_between_stops_reverse(
+  const std::string &stop_id1,  const Node& old_node,
+  const std::chrono::zoned_time<std::chrono::seconds>& time, Callback&& relax_edge) {
+    auto local_timepoint = time.get_local_time();
+    int result=0;
+    auto midnight = std::chrono::floor<std::chrono::days>(local_timepoint);
+    auto houradmin = std::chrono::duration_cast<std::chrono::minutes>(local_timepoint - midnight).count();
+
+    auto it = ttable_.table_.find({stop_id1, old_node.stop_name});
+    if (it == ttable_.table_.end()) {
+      return result;
+    }
+
+    const auto &possible_trips = it->second;
+
+    for (const auto &option: std::views::reverse(possible_trips)) {
+      if (option.time_stop1 < houradmin - search_window) {
+        break;
+      }
+      
+      if (option.time_stop2 <= houradmin) {
+        auto t1 = midnight + std::chrono::minutes(option.time_stop1);
+        auto t2 = midnight + std::chrono::minutes(option.time_stop2);
+
+        NodeTransport nt{
+          option.trip_id,
+          std::chrono::zoned_time{time.get_time_zone(), t1},
+          std::chrono::zoned_time{time.get_time_zone(), t2}
+        };
+        //here
+        result++;
+        auto delta = time.get_local_time() -
+                         nt.departure.get_local_time();
+        auto total_seconds =
+            std::chrono::duration_cast<std::chrono::seconds>(delta).count();
+        auto time_to_arrive = total_seconds / 60.0f;
+        auto add_cost = time_to_arrive;
+
+        bool is_old_node_not_walk =
+        (old_node.line_id != "walk" &&
+         old_node.line_id != "walk - safety net");
+
+        if (is_old_node_not_walk && old_node.line_id != nt.line_id)
+          add_cost += this->time_for_change;
+
+        relax_edge(stop_id1, nt, add_cost);
+      }
+    }
+    return result;
+  }
 
   std::optional<NodeTransport>
   walking_between_stops(const std::string &stop_id1,

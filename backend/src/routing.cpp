@@ -47,76 +47,6 @@ void Routing::load_walking_csv() {
   }
 }
 
-std::vector<Routing::NodeTransport> Routing::transport_between_stops(
-  const std::string &stop_id1, const std::string &stop_id2,
-  std::chrono::zoned_time<std::chrono::seconds> time) {
-  auto local_timepoint = time.get_local_time();
-  std::vector<NodeTransport> result;
-  auto midnight = std::chrono::floor<std::chrono::days>(local_timepoint);
-  auto houradmin = std::chrono::duration_cast<std::chrono::minutes>(local_timepoint - midnight).count();
-
-
-  auto it = ttable_.table_.find({stop_id1, stop_id2});
-  if (it == ttable_.table_.end()) {
-    return result; // to optimize we can return nothing and not initialize the
-    // vector!!
-  }
-
-  const auto &possible_trips = it->second;
-
-  for (const auto &option: possible_trips) {
-    if (option.time_stop1 >= houradmin) {
-      auto t1 = midnight + std::chrono::minutes(option.time_stop1);
-      auto t2 = midnight + std::chrono::minutes(option.time_stop2);
-      NodeTransport nt{
-        option.trip_id,
-        std::chrono::zoned_time{time.get_time_zone(), t1},
-        std::chrono::zoned_time{time.get_time_zone(), t2}
-      };
-      result.push_back(nt);
-      if (t1 >
-          local_timepoint + static_cast<std::chrono::minutes>(search_window))
-        break;
-    }
-  }
-  return result;
-}
-
-std::vector<Routing::NodeTransport> Routing::transport_between_stops_reverse(
-  const std::string &stop_id1, const std::string &stop_id2,
-  std::chrono::zoned_time<std::chrono::seconds> time) {
-  auto local_timepoint = time.get_local_time();
-  std::vector<NodeTransport> result;
-  auto midnight = std::chrono::floor<std::chrono::days>(local_timepoint);
-  auto houradmin = std::chrono::duration_cast<std::chrono::minutes>(local_timepoint - midnight).count();
-
-  auto it = ttable_.table_.find({stop_id1, stop_id2});
-  if (it == ttable_.table_.end()) {
-    return result;
-  }
-
-  const auto &possible_trips = it->second;
-
-  for (const auto &option: std::views::reverse(possible_trips)) {
-    auto t1 = midnight + std::chrono::minutes(option.time_stop1);
-
-    if (t1 < local_timepoint - std::chrono::minutes(search_window)) {
-      break;
-    }
-
-    if (option.time_stop2 <= houradmin) {
-      auto t2 = midnight + std::chrono::minutes(option.time_stop2);
-
-      NodeTransport nt{
-        option.trip_id,
-        std::chrono::zoned_time{time.get_time_zone(), t1},
-        std::chrono::zoned_time{time.get_time_zone(), t2}
-      };
-      result.push_back(nt);
-    }
-  }
-  return result;
-}
 
 std::optional<Routing::NodeTransport> Routing::walking_between_stops(
   const std::string &stop_id1, const std::string &stop_id2,
@@ -234,30 +164,11 @@ Routing::dijkstra_farsighted(
          sf_.find_stop_ids(old_node.stop_name)) {
       if (new_stop != old_node.stop_name) {
         // IF TRANSPORT:
-        std::vector<NodeTransport> result = transport_between_stops(
-          old_node.stop_name, new_stop,
-          record_of_distances[old_node].first.real_time);
-        if (!result.empty()) {
-          for (const auto &nodetrans: result) {
-            auto delta =
-                nodetrans.arrival.get_local_time() -
-                record_of_distances[old_node].first.real_time.get_local_time();
-            auto total_seconds =
-                std::chrono::duration_cast<std::chrono::seconds>(delta).count();
-            time_to_arrive = total_seconds / 60.0f;
-            add_cost = time_to_arrive;
+        int result = transport_between_stops(
+          old_node, new_stop,
+          record_of_distances[old_node].first.real_time, record_of_distances[old_node], relax_edge);
+        if (result!= 0) continue;
 
-            bool is_old_node_not_walk =
-            (old_node.line_id != "walk" &&
-             old_node.line_id != "walk - safety net");
-
-            if (is_old_node_not_walk && old_node.line_id != nodetrans.line_id)
-              add_cost += this->time_for_change;
-
-            relax_edge(new_stop, nodetrans, add_cost);
-          }
-          continue;
-        }
         // IF WALK
         const auto &nodetrans = walking_between_stops(
           old_node.stop_name, new_stop,
@@ -377,29 +288,10 @@ Routing::dijkstra_reversed(
         }
 
         // IF TRANSPORT:
-        std::vector<NodeTransport> result = transport_between_stops_reverse(
-          new_stop, old_node.stop_name, arrival_limit);
+        int result = transport_between_stops_reverse(
+          new_stop, old_node, arrival_limit, relax_edge);
 
-        if (!result.empty()) {
-          for (const auto &nodetrans: result) {
-            auto delta = arrival_limit.get_local_time() -
-                         nodetrans.departure.get_local_time();
-            auto total_seconds =
-                std::chrono::duration_cast<std::chrono::seconds>(delta).count();
-            time_to_arrive = total_seconds / 60.0f;
-            add_cost = time_to_arrive;
-
-            bool is_old_node_not_walk =
-            (old_node.line_id != "walk" &&
-             old_node.line_id != "walk - safety net");
-
-            if (is_old_node_not_walk && old_node.line_id != nodetrans.line_id)
-              add_cost += this->time_for_change;
-
-            relax_edge(new_stop, nodetrans, add_cost);
-          }
-          continue;
-        }
+        if (result !=0)continue;
 
         // IF WALK
         const auto &nodetrans = walking_between_stops_reverse(
